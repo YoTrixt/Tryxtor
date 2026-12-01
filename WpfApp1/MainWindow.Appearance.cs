@@ -29,6 +29,12 @@ public partial class MainWindow
         WindowStartupLocation = WindowStartupLocation.Manual;
     }
 
+    // The theme currently selected in Settings. Dialogs and popups use this so they match the browser.
+    BrowserTheme CurrentTheme() =>
+        BuiltInThemes.TryGetValue(preferences.ColorTheme, out var selected) ? selected : BuiltInThemes["Midnight"];
+
+    static SolidColorBrush ThemeBrush(string hex) => new(ParseColor(hex));
+
     void LoadPreferences()
     {
         try
@@ -81,6 +87,8 @@ public partial class MainWindow
         BookmarkBar.Background = new SolidColorBrush(surface);
         TabStrip.Background = new SolidColorBrush(surface);
         rootGrid.Background = new SolidColorBrush(background);
+        SuggestionBorder.Background = new SolidColorBrush(background);
+        SuggestionBorder.BorderBrush = new SolidColorBrush(outline);
         if (!string.IsNullOrWhiteSpace(preferences.StartPageBackground) && System.IO.File.Exists(preferences.StartPageBackground))
         {
             try

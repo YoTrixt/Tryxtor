@@ -37,19 +37,15 @@ public partial class MainWindow
         bool light = tab.Owner.preferences.Theme == "Light";
         bool isLocked = !tab.Owner.passwordVault.IsUnlocked;
 
-        var background = new SolidColorBrush(
-            light ? Color.FromRgb(255, 255, 255) : Color.FromRgb(30, 34, 43));
-        var foreground = new SolidColorBrush(
-            light ? Color.FromRgb(35, 42, 53) : Color.FromRgb(239, 242, 247));
-        var muted = new SolidColorBrush(
-            light ? Color.FromRgb(110, 120, 135) : Color.FromRgb(155, 165, 180));
+        var background = ThemeBrush(tab.Owner.CurrentTheme().Surface);
+        var foreground = ThemeBrush(tab.Owner.CurrentTheme().Text);
+        var muted = ThemeBrush(tab.Owner.CurrentTheme().Muted);
         var accent = ParseBrush(tab.Owner.preferences.Accent, Brushes.LightGreen);
 
         var border = new Border
         {
             Background = background,
-            BorderBrush = new SolidColorBrush(
-                light ? Color.FromRgb(220, 225, 233) : Color.FromRgb(57, 65, 78)),
+            BorderBrush = ThemeBrush(tab.Owner.CurrentTheme().Outline),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(12),
             Padding = new Thickness(8),
@@ -172,8 +168,7 @@ public partial class MainWindow
             button.Content = accountPanel;
 
             button.MouseEnter += (_, _) =>
-                button.Background = new SolidColorBrush(
-                    light ? Color.FromRgb(238, 243, 249) : Color.FromRgb(48, 56, 69));
+                button.Background = ThemeBrush(tab.Owner.CurrentTheme().Inset);
             button.MouseLeave += (_, _) => button.Background = Brushes.Transparent;
 
             button.Click += async (_, _) =>
@@ -309,14 +304,11 @@ public partial class MainWindow
         bool isUpdate = existingAccount != null;
         bool light = tab.Owner.preferences.Theme == "Light";
 
-        Brush background = new SolidColorBrush(
-            light ? Color.FromRgb(255, 255, 255) : Color.FromRgb(30, 34, 43));
+        Brush background = ThemeBrush(tab.Owner.CurrentTheme().Surface);
 
-        Brush foreground = new SolidColorBrush(
-            light ? Color.FromRgb(35, 42, 53) : Color.FromRgb(239, 242, 247));
+        Brush foreground = ThemeBrush(tab.Owner.CurrentTheme().Text);
 
-        Brush muted = new SolidColorBrush(
-            light ? Color.FromRgb(110, 120, 135) : Color.FromRgb(155, 165, 180));
+        Brush muted = ThemeBrush(tab.Owner.CurrentTheme().Muted);
 
         Brush accent = ParseBrush(tab.Owner.preferences.Accent, Brushes.LightGreen);
 
@@ -397,8 +389,7 @@ public partial class MainWindow
             Content = new Border
             {
                 Background = background,
-                BorderBrush = new SolidColorBrush(
-                    light ? Color.FromRgb(220, 225, 233) : Color.FromRgb(57, 65, 78)),
+                BorderBrush = ThemeBrush(tab.Owner.CurrentTheme().Outline),
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(12),
                 Child = panel
@@ -485,10 +476,8 @@ public partial class MainWindow
             SizeToContent = SizeToContent.Height,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
             ResizeMode = ResizeMode.NoResize,
-            Background = new SolidColorBrush(
-                light ? Color.FromRgb(248, 249, 251) : Color.FromRgb(23, 26, 33)),
-            Foreground = new SolidColorBrush(
-                light ? Color.FromRgb(35, 42, 53) : Color.FromRgb(239, 242, 247))
+            Background = ThemeBrush(CurrentTheme().Background),
+            Foreground = ThemeBrush(CurrentTheme().Text)
         };
 
         var panel = new StackPanel { Margin = new Thickness(22) };
@@ -504,11 +493,9 @@ public partial class MainWindow
         var passwordBox = new PasswordBox
         {
             Padding = new Thickness(10),
-            Background = new SolidColorBrush(
-                light ? Colors.White : Color.FromRgb(30, 36, 46)),
+            Background = ThemeBrush(CurrentTheme().Inset),
             Foreground = dialog.Foreground,
-            BorderBrush = new SolidColorBrush(
-                light ? Color.FromRgb(202, 210, 221) : Color.FromRgb(55, 64, 77))
+            BorderBrush = ThemeBrush(CurrentTheme().Outline)
         };
         panel.Children.Add(passwordBox);
 

@@ -61,7 +61,7 @@ public partial class MainWindow
 
     string? Ask(string prompt, string title)
     {
-        var dialog = new Window { Title = title, Owner = this, Width = 390, Height = 170, WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = new SolidColorBrush(Color.FromRgb(25, 28, 36)), Foreground = Brushes.White, ResizeMode = ResizeMode.NoResize };
+        var dialog = new Window { Title = title, Owner = this, Width = 390, Height = 170, WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = ThemeBrush(CurrentTheme().Background), Foreground = ThemeBrush(CurrentTheme().Text), ResizeMode = ResizeMode.NoResize };
         var panel = new StackPanel { Margin = new Thickness(18) };
         panel.Children.Add(new TextBlock { Text = prompt, Margin = new Thickness(0, 0, 0, 8) });
         var input = new TextBox { Padding = new Thickness(8) };
@@ -98,12 +98,12 @@ public partial class MainWindow
             MessageBox.Show("History is not available in this incognito window.", "Tryxtor Incognito", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
-        var dialog = new Window { Title = "Browsing history", Owner = this, Width = 600, Height = 680, MinWidth = 480, WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = new SolidColorBrush(Color.FromRgb(17, 20, 27)), Foreground = new SolidColorBrush(Color.FromRgb(239, 242, 247)) };
+        var dialog = new Window { Title = "Browsing history", Owner = this, Width = 600, Height = 680, MinWidth = 480, WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = ThemeBrush(CurrentTheme().Background), Foreground = ThemeBrush(CurrentTheme().Text) };
         var layout = new DockPanel { Margin = new Thickness(22) };
         var header = new StackPanel { Margin = new Thickness(0, 0, 0, 14) };
         header.Children.Add(new TextBlock { Text = "History", FontSize = 23, FontWeight = FontWeights.SemiBold });
-        header.Children.Add(new TextBlock { Text = "Recent pages and searches are stored on this PC.", Foreground = new SolidColorBrush(Color.FromRgb(161, 170, 183)), FontSize = 11, Margin = new Thickness(0, 3, 0, 10) });
-        var filter = new TextBox { Padding = new Thickness(9), Background = new SolidColorBrush(Color.FromRgb(27, 32, 41)), Foreground = Brushes.White, BorderBrush = new SolidColorBrush(Color.FromRgb(52, 60, 72)) };
+        header.Children.Add(new TextBlock { Text = "Recent pages and searches are stored on this PC.", Foreground = ThemeBrush(CurrentTheme().Muted), FontSize = 11, Margin = new Thickness(0, 3, 0, 10) });
+        var filter = new TextBox { Padding = new Thickness(9), Background = ThemeBrush(CurrentTheme().Inset), Foreground = ThemeBrush(CurrentTheme().Text), BorderBrush = ThemeBrush(CurrentTheme().Outline) };
         header.Children.Add(filter);
         DockPanel.SetDock(header, Dock.Top); layout.Children.Add(header);
         var entries = new StackPanel();
@@ -118,11 +118,11 @@ public partial class MainWindow
 
         void AddRow(string title, string detail, Action open, Action remove)
         {
-            var row = new DockPanel { Margin = new Thickness(0, 3, 0, 3), Background = new SolidColorBrush(Color.FromRgb(27, 32, 41)) };
-            var removeButton = new Button { Content = "x", ToolTip = "Remove", Padding = new Thickness(10, 6, 10, 6), Background = Brushes.Transparent, Foreground = new SolidColorBrush(Color.FromRgb(190, 199, 211)), BorderThickness = new Thickness(0) };
+            var row = new DockPanel { Margin = new Thickness(0, 3, 0, 3), Background = ThemeBrush(CurrentTheme().Surface) };
+            var removeButton = new Button { Content = "x", ToolTip = "Remove", Padding = new Thickness(10, 6, 10, 6), Background = Brushes.Transparent, Foreground = ThemeBrush(CurrentTheme().Muted), BorderThickness = new Thickness(0) };
             removeButton.Click += (_, _) => { remove(); SavePreferences(); Render(); };
             DockPanel.SetDock(removeButton, Dock.Right); row.Children.Add(removeButton);
-            var openButton = new Button { Background = Brushes.Transparent, BorderThickness = new Thickness(0), HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(10, 7, 10, 7), Content = new StackPanel { Children = { new TextBlock { Text = title, Foreground = Brushes.White, FontSize = 12 }, new TextBlock { Text = detail, Foreground = new SolidColorBrush(Color.FromRgb(161, 170, 183)), FontSize = 10, Margin = new Thickness(0, 2, 0, 0) } } } };
+            var openButton = new Button { Background = Brushes.Transparent, BorderThickness = new Thickness(0), HorizontalContentAlignment = HorizontalAlignment.Stretch, Padding = new Thickness(10, 7, 10, 7), Content = new StackPanel { Children = { new TextBlock { Text = title, Foreground = ThemeBrush(CurrentTheme().Text), FontSize = 12 }, new TextBlock { Text = detail, Foreground = ThemeBrush(CurrentTheme().Muted), FontSize = 10, Margin = new Thickness(0, 2, 0, 0) } } } };
             openButton.Click += (_, _) => { open(); dialog.Close(); };
             row.Children.Add(openButton); entries.Children.Add(new Border { Child = row, CornerRadius = new CornerRadius(8) });
         }
@@ -131,10 +131,10 @@ public partial class MainWindow
         {
             entries.Children.Clear();
             string query = filter.Text.Trim();
-            entries.Children.Add(new TextBlock { Text = "RECENT PAGES", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(161, 170, 183)), Margin = new Thickness(2, 5, 0, 5) });
+            entries.Children.Add(new TextBlock { Text = "RECENT PAGES", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = ThemeBrush(CurrentTheme().Muted), Margin = new Thickness(2, 5, 0, 5) });
             foreach (var page in preferences.RecentPages.ToList().Where(x => query.Length == 0 || Matches(x.Title, x.Url, query)))
                 AddRow(page.Title, page.Url, () => { if (activeTab != null) Navigate(page.Url); }, () => preferences.RecentPages.Remove(page));
-            entries.Children.Add(new TextBlock { Text = "RECENT SEARCHES", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = new SolidColorBrush(Color.FromRgb(161, 170, 183)), Margin = new Thickness(2, 14, 0, 5) });
+            entries.Children.Add(new TextBlock { Text = "RECENT SEARCHES", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = ThemeBrush(CurrentTheme().Muted), Margin = new Thickness(2, 14, 0, 5) });
             foreach (var term in preferences.RecentSearches.ToList().Where(x => query.Length == 0 || x.Contains(query, StringComparison.OrdinalIgnoreCase)))
                 AddRow(term, "Search phrase", () => { if (activeTab != null) Navigate(term); }, () => preferences.RecentSearches.RemoveAll(x => x == term));
         }

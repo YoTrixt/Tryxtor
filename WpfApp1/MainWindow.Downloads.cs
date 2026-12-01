@@ -211,11 +211,11 @@ public partial class MainWindow
 
         EnsureDownloadsLoaded();
         bool light = preferences.Theme == "Light";
-        var ink = ParseBrush(light ? "#263142" : "#E9EDF3", Brushes.White);
-        var muted = ParseBrush(light ? "#687487" : "#9CA7B7", Brushes.Gray);
-        var surface = ParseBrush(light ? "#F5F7FA" : "#171B23", Brushes.Black);
-        var card = ParseBrush(light ? "#FFFFFF" : "#1B2029", Brushes.Black);
-        var outline = ParseBrush(light ? "#D2D8E1" : "#343C48", Brushes.Gray);
+        var ink = ThemeBrush(CurrentTheme().Text);
+        var muted = ThemeBrush(CurrentTheme().Muted);
+        var surface = ThemeBrush(CurrentTheme().Background);
+        var card = ThemeBrush(CurrentTheme().Surface);
+        var outline = ThemeBrush(CurrentTheme().Outline);
         var accent = ParseBrush(preferences.Accent, Brushes.LightGreen);
 
         var dialog = new Window

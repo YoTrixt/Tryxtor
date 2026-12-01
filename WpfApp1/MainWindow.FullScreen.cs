@@ -110,6 +110,7 @@ public partial class MainWindow
         {
             Activated -= FullScreenWindowActivated;
             Deactivated -= FullScreenWindowDeactivated;
+            StopFullScreenFocusWatch();
             Topmost = false;
             MarkFullScreenForShell(false);
 
@@ -164,17 +165,64 @@ public partial class MainWindow
     // Don't stay on top of other apps when you alt-tab away from a full screen video.
     void FullScreenWindowActivated(object? sender, EventArgs e)
     {
+        StopFullScreenFocusWatch();
         if (!isFullScreen) return;
         Topmost = true;
         CoverMonitor();
         MarkFullScreenForShell(true);
     }
 
+    [DllImport("user32.dll")]
+    static extern IntPtr GetForegroundWindow();
+
+    System.Windows.Threading.DispatcherTimer? fullScreenFocusTimer;
+
+    // Focus moved away from the full screen window. If it went to an app on a different monitor
+    // (a second screen), keep covering this monitor, taskbar included. Only step aside when the
+    // other app is on this same monitor, e.g. when you alt-tab to it.
     void FullScreenWindowDeactivated(object? sender, EventArgs e)
     {
         if (!isFullScreen) return;
+        // Let Windows finish switching focus first, then look at where it ended up.
+        Dispatcher.BeginInvoke(new Action(ReevaluateFullScreenFocus), System.Windows.Threading.DispatcherPriority.Background);
+    }
+
+    void ReevaluateFullScreenFocus()
+    {
+        if (!isFullScreen || IsActive)
+        {
+            StopFullScreenFocusWatch();
+            return;
+        }
+
+        if (ForegroundIsOnOtherMonitor())
+        {
+            // Stay topmost and keep watching, in case you later switch to an app on this monitor.
+            if (fullScreenFocusTimer == null)
+            {
+                fullScreenFocusTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
+                fullScreenFocusTimer.Tick += (_, _) => ReevaluateFullScreenFocus();
+            }
+            if (!fullScreenFocusTimer.IsEnabled) fullScreenFocusTimer.Start();
+            return;
+        }
+
+        StopFullScreenFocusWatch();
         Topmost = false;
         MarkFullScreenForShell(false);
+    }
+
+    void StopFullScreenFocusWatch() => fullScreenFocusTimer?.Stop();
+
+    bool ForegroundIsOnOtherMonitor()
+    {
+        IntPtr mine = new WindowInteropHelper(this).Handle;
+        IntPtr foreground = GetForegroundWindow();
+        if (mine == IntPtr.Zero || foreground == IntPtr.Zero || foreground == mine) return false;
+
+        IntPtr myMonitor = MonitorFromWindow(mine, MonitorDefaultToNearest);
+        IntPtr otherMonitor = MonitorFromWindow(foreground, MonitorDefaultToNearest);
+        return myMonitor != IntPtr.Zero && otherMonitor != IntPtr.Zero && myMonitor != otherMonitor;
     }
 
     [ComImport, Guid("56FDF344-FD6D-11d0-958A-006097C9A090"), ClassInterface(ClassInterfaceType.None)]

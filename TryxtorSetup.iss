@@ -1,5 +1,5 @@
 #define MyAppName "Tryxtor"
-#define MyAppVersion "1.5.0"
+#define MyAppVersion "1.6.0"
 #define MyAppPublisher "Tryxtor"
 #define MyAppExeName "Tryxtor.exe"
 
@@ -20,9 +20,9 @@ UninstallDisplayIcon={app}\Tryxtor.exe
 VersionInfoCompany={#MyAppPublisher}
 VersionInfoProductName={#MyAppName}
 VersionInfoProductVersion={#MyAppVersion}
-VersionInfoVersion=1.5.0.0
+VersionInfoVersion=1.6.0.0
 OutputDir=installer-output
-OutputBaseFilename=TryxtorSetup-1.5.0-x64
+OutputBaseFilename=TryxtorSetup-1.6.0-x64
 SetupLogging=yes
 ArchitecturesAllowed=x64
 ArchitecturesInstallIn64BitMode=x64
@@ -33,6 +33,7 @@ Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
 SetupIconFile=Tryxtor.ico
+ChangesAssociations=yes
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: unchecked
@@ -45,6 +46,41 @@ Source: "publish\*"; DestDir: "{app}"; Excludes: "\Tryxtor.exe.WebView2\*,\WpfAp
 [Icons]
 Name: "{autoprograms}\Tryxtor"; Filename: "{app}\{#MyAppExeName}"
 Name: "{autodesktop}\Tryxtor"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+
+[Registry]
+; Registers Tryxtor as a web browser for the current user, so it shows up in
+; Windows Settings > Apps > Default apps. (Windows does not let an installer pick the
+; default itself; the user chooses it there. See the [Run] entry at the bottom.)
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Tryxtor"; ValueType: string; ValueName: ""; ValueData: "Tryxtor"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Tryxtor\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppExeName},0"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Tryxtor\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"""
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Tryxtor\Capabilities"; ValueType: string; ValueName: "ApplicationName"; ValueData: "Tryxtor"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Tryxtor\Capabilities"; ValueType: string; ValueName: "ApplicationDescription"; ValueData: "Tryxtor web browser"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Tryxtor\Capabilities"; ValueType: string; ValueName: "ApplicationIcon"; ValueData: "{app}\{#MyAppExeName},0"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Tryxtor\Capabilities\URLAssociations"; ValueType: string; ValueName: "http"; ValueData: "TryxtorURL"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Tryxtor\Capabilities\URLAssociations"; ValueType: string; ValueName: "https"; ValueData: "TryxtorURL"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Tryxtor\Capabilities\FileAssociations"; ValueType: string; ValueName: ".htm"; ValueData: "TryxtorHTML"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Tryxtor\Capabilities\FileAssociations"; ValueType: string; ValueName: ".html"; ValueData: "TryxtorHTML"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Tryxtor\Capabilities\FileAssociations"; ValueType: string; ValueName: ".xhtml"; ValueData: "TryxtorHTML"
+Root: HKCU; Subkey: "Software\Clients\StartMenuInternet\Tryxtor\Capabilities\StartMenu"; ValueType: string; ValueName: "StartMenuInternet"; ValueData: "Tryxtor"
+Root: HKCU; Subkey: "Software\RegisteredApplications"; ValueType: string; ValueName: "Tryxtor"; ValueData: "Software\Clients\StartMenuInternet\Tryxtor\Capabilities"; Flags: uninsdeletevalue
+
+; What Windows runs when a web link is opened.
+Root: HKCU; Subkey: "Software\Classes\TryxtorURL"; ValueType: string; ValueName: ""; ValueData: "Tryxtor URL"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\TryxtorURL"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKCU; Subkey: "Software\Classes\TryxtorURL\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppExeName},0"
+Root: HKCU; Subkey: "Software\Classes\TryxtorURL\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
+
+; What Windows runs when a .htm / .html file is opened.
+Root: HKCU; Subkey: "Software\Classes\TryxtorHTML"; ValueType: string; ValueName: ""; ValueData: "Tryxtor HTML Document"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\TryxtorHTML\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\{#MyAppExeName},0"
+Root: HKCU; Subkey: "Software\Classes\TryxtorHTML\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#MyAppExeName}"" ""%1"""
+Root: HKCU; Subkey: "Software\Classes\.htm\OpenWithProgids"; ValueType: string; ValueName: "TryxtorHTML"; ValueData: ""; Flags: uninsdeletevalue
+Root: HKCU; Subkey: "Software\Classes\.html\OpenWithProgids"; ValueType: string; ValueName: "TryxtorHTML"; ValueData: ""; Flags: uninsdeletevalue
+
+[Run]
+; Optional last page of the installer: jumps straight to Tryxtor's page in Default apps.
+Filename: "ms-settings:defaultapps?registeredAppUser=Tryxtor"; Description: "Choose Tryxtor as the default browser in Windows settings"; Flags: postinstall shellexec skipifsilent unchecked
 
 [Code]
 const

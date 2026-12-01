@@ -110,7 +110,9 @@ public partial class MainWindow
         TabStrip.Children.Add(tab.Surface);
         UpdateTabStripLayout();
 
-        tab.View.DefaultBackgroundColor = System.Drawing.Color.FromArgb(255, 16, 19, 25);
+        // White, like other browsers. Pages that don't set their own background are transparent and show
+        // this color, and their text is black by default, so a dark color here makes them unreadable.
+        tab.View.DefaultBackgroundColor = System.Drawing.Color.White;
         BrowserHost.Children.Add(tab.View);
         tab.View.NavigationStarting += (_, e) =>
         {
@@ -404,11 +406,9 @@ public partial class MainWindow
         }
         tab.View.CoreWebView2.Settings.IsGeneralAutofillEnabled = false;
         tab.View.CoreWebView2.Settings.IsPasswordAutosaveEnabled = false;
-        if (!tab.Owner.privateMode)
-        {
-            try { await ImportOperaUBlockAsync(tab.View.CoreWebView2.Profile); }
-            catch (Exception ex) { MessageBox.Show("Tryxtor found uBlock Origin in Opera GX but could not load it.\n\n" + ex.Message, "Tryxtor Extensions", MessageBoxButton.OK, MessageBoxImage.Warning); }
-        }
+        // Installs uBlock Origin on first run and updates it when a newer release exists.
+        // Runs in the background so opening a tab never waits on the network.
+        if (!tab.Owner.privateMode) _ = EnsureUBlockAsync(tab.View.CoreWebView2.Profile);
         ActivateTab(tab);
         var target = string.IsNullOrWhiteSpace(address) ? preferences.HomePage : address;
         if (!string.IsNullOrWhiteSpace(target)) Navigate(target, tab);

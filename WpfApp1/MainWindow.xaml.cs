@@ -60,7 +60,7 @@ public partial class MainWindow : Window
 
     bool tabDragStarted;
 
-    public MainWindow() : this(false, null) { }
+    public MainWindow() : this(false, PrepareFirstWindow()) { }
 
     MainWindow(bool privateMode) : this(privateMode, null) { }
 

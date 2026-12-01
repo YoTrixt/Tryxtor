@@ -88,12 +88,13 @@ public partial class MainWindow
     void Settings_Click(object sender, RoutedEventArgs e)
     {
         bool light = preferences.Theme == "Light";
-        var bg = new SolidColorBrush(light ? Color.FromRgb(244, 246, 249) : Color.FromRgb(17, 20, 27));
-        var card = new SolidColorBrush(light ? Colors.White : Color.FromRgb(27, 32, 41));
-        var ink = new SolidColorBrush(light ? Color.FromRgb(32, 39, 49) : Color.FromRgb(239, 242, 247));
-        var muted = new SolidColorBrush(light ? Color.FromRgb(83, 94, 108) : Color.FromRgb(161, 170, 183));
-        var field = new SolidColorBrush(light ? Color.FromRgb(248, 249, 251) : Color.FromRgb(19, 23, 30));
-        var outline = new SolidColorBrush(light ? Color.FromRgb(210, 216, 225) : Color.FromRgb(52, 60, 72));
+        var currentTheme = CurrentTheme();
+        var bg = ThemeBrush(currentTheme.Background);
+        var card = ThemeBrush(currentTheme.Surface);
+        var ink = ThemeBrush(currentTheme.Text);
+        var muted = ThemeBrush(currentTheme.Muted);
+        var field = ThemeBrush(currentTheme.Inset);
+        var outline = ThemeBrush(currentTheme.Outline);
         var accent = ParseBrush(preferences.Accent, Brushes.LightGreen);
         var dialog = new Window { Title = "Settings", Owner = this, Width = 800, Height = 740, MinHeight = 600, WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = bg, Foreground = ink, ResizeMode = ResizeMode.CanResizeWithGrip };
         var settingsButtonStyle = new Style(typeof(Button));
@@ -1409,13 +1410,13 @@ public partial class MainWindow
     {
         var preview = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         preview.Children.Add(new Border { Height = title == "Compact" ? 5 : title == "Balanced" ? 8 : 11, Background = ParseBrush(preferences.Accent, Brushes.LightGreen), CornerRadius = new CornerRadius(3), Margin = new Thickness(3, 0, 3, 3) });
-        preview.Children.Add(new Border { Height = title == "Compact" ? 7 : title == "Balanced" ? 11 : 15, Background = new SolidColorBrush(preferences.Theme == "Light" ? Color.FromRgb(222, 228, 236) : Color.FromRgb(58, 67, 81)), CornerRadius = new CornerRadius(3), Margin = new Thickness(3, 0, 3, 0) });
-        var sample = new Border { Height = 36, Background = new SolidColorBrush(preferences.Theme == "Light" ? Color.FromRgb(246, 248, 251) : Color.FromRgb(19, 23, 30)), CornerRadius = new CornerRadius(6), Padding = new Thickness(5), Child = preview };
+        preview.Children.Add(new Border { Height = title == "Compact" ? 7 : title == "Balanced" ? 11 : 15, Background = ThemeBrush(CurrentTheme().Outline), CornerRadius = new CornerRadius(3), Margin = new Thickness(3, 0, 3, 0) });
+        var sample = new Border { Height = 36, Background = ThemeBrush(CurrentTheme().Inset), CornerRadius = new CornerRadius(6), Padding = new Thickness(5), Child = preview };
         var stack = new StackPanel();
         stack.Children.Add(sample);
         stack.Children.Add(new TextBlock { Text = title, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = ink, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 7, 0, 1) });
         stack.Children.Add(new TextBlock { Text = title == "Compact" ? "More space" : title == "Balanced" ? "Everyday" : "Room to breathe", FontSize = 9, Foreground = muted, HorizontalAlignment = HorizontalAlignment.Center });
-        var frame = new Border { Child = stack, Background = new SolidColorBrush(preferences.Theme == "Light" ? Colors.White : Color.FromRgb(27, 32, 41)), BorderBrush = selected ? ParseBrush(preferences.Accent, Brushes.LightGreen) : outline, BorderThickness = new Thickness(selected ? 2 : 1), CornerRadius = new CornerRadius(10), Padding = new Thickness(7) };
+        var frame = new Border { Child = stack, Background = ThemeBrush(CurrentTheme().Surface), BorderBrush = selected ? ParseBrush(preferences.Accent, Brushes.LightGreen) : outline, BorderThickness = new Thickness(selected ? 2 : 1), CornerRadius = new CornerRadius(10), Padding = new Thickness(7) };
         return new Button { Content = frame, Tag = frame, Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(0), Cursor = Cursors.Hand, ToolTip = title + " interface layout" };
     }
 
