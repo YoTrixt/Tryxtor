@@ -35,6 +35,21 @@ public partial class MainWindow
 
     static SolidColorBrush ThemeBrush(string hex) => new(ParseColor(hex));
 
+    // Shows the tab's title, or nothing for ChatGPT / Claude tabs when that setting is on.
+    void ApplyTabTitle(BrowserTab tab)
+    {
+        bool hide = preferences.HideAiTabNames && IsAiTabTitle(tab.Title);
+        tab.TitleButton.Content = hide ? "" : tab.Title;
+        tab.TitleButton.ToolTip = hide ? null : tab.Title;
+    }
+
+    static bool IsAiTabTitle(string title)
+    {
+        string trimmed = title.Trim();
+        return trimmed.Equals("ChatGPT", StringComparison.OrdinalIgnoreCase) ||
+               trimmed.Equals("Claude", StringComparison.OrdinalIgnoreCase);
+    }
+
     void LoadPreferences()
     {
         try
@@ -87,8 +102,6 @@ public partial class MainWindow
         BookmarkBar.Background = new SolidColorBrush(surface);
         TabStrip.Background = new SolidColorBrush(surface);
         rootGrid.Background = new SolidColorBrush(background);
-        SuggestionBorder.Background = new SolidColorBrush(background);
-        SuggestionBorder.BorderBrush = new SolidColorBrush(outline);
         if (!string.IsNullOrWhiteSpace(preferences.StartPageBackground) && System.IO.File.Exists(preferences.StartPageBackground))
         {
             try
@@ -149,6 +162,7 @@ public partial class MainWindow
         }
         foreach (var tab in tabs)
         {
+            ApplyTabTitle(tab);
             tab.TitleButton.Foreground = text;
             tab.Surface.Background = tab == activeTab
                 ? new SolidColorBrush(Blend(ParseColor(preferences.Accent), background, .20))

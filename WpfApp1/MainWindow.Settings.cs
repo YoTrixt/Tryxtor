@@ -287,6 +287,7 @@ public partial class MainWindow
         var bookmarkCheck = new CheckBox { Content = "Show bookmarks bar", IsChecked = preferences.ShowBookmarks, Foreground = ink, Margin = new Thickness(0, 0, 0, 3) };
         var shortcutCheck = new CheckBox { Content = "Show shortcuts on start page", IsChecked = preferences.ShowShortcuts, Foreground = ink, Margin = new Thickness(0, 0, 0, 3) };
         var suggestionCheck = new CheckBox { Content = "Show address suggestions while typing", IsChecked = preferences.ShowSuggestions, Foreground = ink, Margin = new Thickness(0, 0, 0, 3) };
+        var hideAiNamesCheck = new CheckBox { Content = "Hide tab name for ChatGPT and Claude", IsChecked = preferences.HideAiTabNames, Foreground = ink, Margin = new Thickness(0, 0, 0, 3) };
         var home = new TextBox { Text = preferences.HomePage, Padding = new Thickness(9), Background = field, Foreground = ink, BorderBrush = outline };
         string selectedBackgroundPath = preferences.StartPageBackground;
         var backgroundStatus = new TextBlock { Text = string.IsNullOrWhiteSpace(selectedBackgroundPath) ? "No background image" : System.IO.Path.GetFileName(selectedBackgroundPath), Foreground = muted, FontSize = 10, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis };
@@ -335,6 +336,7 @@ public partial class MainWindow
                 shortcutCheck,
                 bookmarkCheck,
                 suggestionCheck,
+                hideAiNamesCheck,
                 SettingLabel("BACKGROUND IMAGE", muted),
                 backgroundControls,
                 SettingLabel("Homepage (blank uses Tryxtor start page)", muted),
@@ -1378,6 +1380,7 @@ public partial class MainWindow
             preferences.ShowBookmarks = bookmarkCheck.IsChecked == true;
             preferences.ShowShortcuts = shortcutCheck.IsChecked == true;
             preferences.ShowSuggestions = suggestionCheck.IsChecked == true;
+            preferences.HideAiTabNames = hideAiNamesCheck.IsChecked == true;
             preferences.HomePage = home.Text.Trim();
             if (!string.IsNullOrWhiteSpace(selectedBackgroundPath))
             {

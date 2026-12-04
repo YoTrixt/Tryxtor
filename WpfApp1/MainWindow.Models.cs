@@ -70,6 +70,7 @@ public partial class MainWindow
         public bool ShowBookmarks { get; set; } = true;
         public bool ShowShortcuts { get; set; } = true;
         public bool ShowSuggestions { get; set; } = true;
+        public bool HideAiTabNames { get; set; } = false;
         public List<string> RecentSearches { get; set; } = new();
         public List<RecentPage> RecentPages { get; set; } = new();
         public List<Bookmark> Bookmarks { get; set; } = new()

@@ -131,8 +131,7 @@ public partial class MainWindow
             tab.Owner.SetTabLoading(tab, false);
             string? documentTitle = tab.View.CoreWebView2?.DocumentTitle;
             tab.Title = string.IsNullOrWhiteSpace(documentTitle) ? Host(tab.Url) : documentTitle;
-            tab.TitleButton.Content = tab.Title;
-            tab.TitleButton.ToolTip = tab.Title;
+            tab.Owner.ApplyTabTitle(tab);
             if (!string.IsNullOrWhiteSpace(tab.Url))
             {
                 if (!tab.Owner.privateMode)
