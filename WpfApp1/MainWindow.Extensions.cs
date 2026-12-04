@@ -329,14 +329,14 @@ public partial class MainWindow
         }
 
         bool light = preferences.Theme == "Light";
-        var ink = ParseBrush(light ? "#263142" : "#E9EDF3", Brushes.White);
-        var muted = ParseBrush(light ? "#687487" : "#9CA7B7", Brushes.Gray);
-        var surface = ParseBrush(light ? "#F5F7FA" : "#171B23", Brushes.Black);
+        var ink = ThemeBrush(CurrentTheme().Text);
+        var muted = ThemeBrush(CurrentTheme().Muted);
+        var surface = ThemeBrush(CurrentTheme().Background);
         var dialog = new Window { Title = "Extensions", Owner = this, Width = 480, Height = 430, MinHeight = 320, WindowStartupLocation = WindowStartupLocation.CenterOwner, Background = surface, Foreground = ink, ResizeMode = ResizeMode.CanResizeWithGrip };
         var layout = new DockPanel { Margin = new Thickness(18) };
         var footer = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
         var install = new Button { Content = "Load unpacked…", Padding = new Thickness(13, 8, 13, 8), Margin = new Thickness(0, 0, 8, 0), Background = ParseBrush(preferences.Accent, Brushes.LightGreen), Foreground = light ? Brushes.White : Brushes.Black, BorderThickness = new Thickness(0), FontWeight = FontWeights.SemiBold };
-        var close = new Button { Content = "Done", Padding = new Thickness(13, 8, 13, 8), Background = ParseBrush(light ? "#E5E9EF" : "#2A303B", Brushes.Gray), Foreground = ink, BorderThickness = new Thickness(0) };
+        var close = new Button { Content = "Done", Padding = new Thickness(13, 8, 13, 8), Background = ThemeBrush(CurrentTheme().Inset), Foreground = ink, BorderThickness = new Thickness(0) };
         footer.Children.Add(install); footer.Children.Add(close);
         DockPanel.SetDock(footer, Dock.Bottom); layout.Children.Add(footer);
         var list = new StackPanel();
@@ -356,7 +356,7 @@ public partial class MainWindow
             }
             foreach (var extension in extensions)
             {
-                var row = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 0, 0, 8), Background = ParseBrush(light ? "#FFFFFF" : "#222833", Brushes.Gray) };
+                var row = new DockPanel { LastChildFill = false, Margin = new Thickness(0, 0, 0, 8), Background = ThemeBrush(CurrentTheme().Surface) };
                 var remove = new Button { Content = "Remove", Tag = extension, Padding = new Thickness(9, 5, 9, 5), Margin = new Thickness(4), Background = Brushes.Transparent, Foreground = ink, BorderThickness = new Thickness(0), VerticalAlignment = VerticalAlignment.Center };
                 remove.Click += async (_, _) =>
                 {

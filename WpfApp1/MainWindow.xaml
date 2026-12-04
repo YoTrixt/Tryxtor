@@ -283,8 +283,8 @@
             <Grid x:Name="BrowserHost"/>
         </Grid>
         <Popup x:Name="SuggestionPopup" PlacementTarget="{Binding ElementName=AddressSurface}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade" >
-            <Border x:Name="SuggestionBorder"  BorderBrush="#46505E" BorderThickness="1" CornerRadius="10" Padding="5" MinWidth="650" MaxWidth="947" MaxHeight="360" >
-                <ListBox x:Name="SuggestionList" Background="Transparent" BorderThickness="0" Foreground="#F0F2F5" MaxHeight="350" PreviewMouseLeftButtonUp="SuggestionList_MouseUp" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <Border Background="{DynamicResource ThemePopup}" BorderBrush="{DynamicResource ThemeOutline}" BorderThickness="1" CornerRadius="10" Padding="5" MinWidth="650" MaxWidth="947" MaxHeight="360" >
+                <ListBox x:Name="SuggestionList" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource ThemeInk}" MaxHeight="350" PreviewMouseLeftButtonUp="SuggestionList_MouseUp" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                     <ListBox.ItemTemplate>
                         <DataTemplate>
                             <Grid Margin="8,4">
@@ -294,9 +294,9 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
                                     <TextBlock Text="{Binding Title}" FontSize="12" TextTrimming="CharacterEllipsis"/>
-                                    <TextBlock Text="{Binding Detail}" FontSize="10" Foreground="#A7B0BE" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Detail}" FontSize="10" Foreground="{DynamicResource ThemeMuted}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                                 </StackPanel>
-                                <Button Grid.Column="1" Content="x" Tag="{Binding}" ToolTip="Remove recent search" Padding="8,3" Background="Transparent" Foreground="#C4CBD5" BorderThickness="0" Click="RemoveRecentSearch_Click">
+                                <Button Grid.Column="1" Content="x" Tag="{Binding}" ToolTip="Remove recent search" Padding="8,3" Background="Transparent" Foreground="{DynamicResource ThemeMuted}" BorderThickness="0" Click="RemoveRecentSearch_Click">
                                     <Button.Style>
                                         <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                                             <Setter Property="Visibility" Value="Collapsed"/>
