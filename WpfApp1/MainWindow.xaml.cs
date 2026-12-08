@@ -67,14 +67,24 @@ public partial class MainWindow : Window
     MainWindow(bool privateMode, string? initialAddress, bool emptyWindow = false,
         CoreWebView2Environment? sharedPrivateEnvironment = null, string? sharedPrivateProfilePath = null)
     {
+        InstallDiagnostics();
         EnsureThemeDictionary();   // themed control styles must exist before the XAML is parsed
         InitializeComponent();
         AddressBox.GotKeyboardFocus += AddressBox_GotKeyboardFocus;
         AddressBox.LostKeyboardFocus += AddressBox_LostKeyboardFocus;
         this.privateMode = privateMode;
         DownloadsActivity += UpdateDownloadsIndicator;
-        Closing += (_, _) =>
+        Closing += (_, closing) =>
         {
+            // The WebView2 control closes its whole window when a page calls window.close() (for example a
+            // login popup finishing). Only that popup's tab should go, so refuse this close. The popup's
+            // tab is closed by the WindowCloseRequested handler in AddTab.
+            if (IsCloseRequestedByWebView())
+            {
+                closing.Cancel = true;
+                DiagLog("Ignored the WebView2 control's request to close the whole window");
+                return;
+            }
             DownloadsActivity -= UpdateDownloadsIndicator;
             // A window can close while it still owns tabs. Release every WebView2
             // before WPF tears down the window and its hosted native windows.

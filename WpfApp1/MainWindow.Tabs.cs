@@ -96,7 +96,12 @@ public partial class MainWindow
         TabStrip.Columns = Math.Max(1, tabs.Count);
     }
 
-    async Task<bool> AddTab(string? address = null)
+    async Task<bool> AddTab(string? address = null) => await CreateTabAsync(address) != null;
+
+    // adoptedPopup: the page itself opened this tab (window.open, a login popup...). The tab must not be
+    // navigated here: the page's browser is handed to it through NewWindowRequested instead, so that the
+    // popup keeps its link to the page that opened it.
+    async Task<BrowserTab?> CreateTabAsync(string? address, bool adoptedPopup = false, BrowserTab? opener = null)
     {
         // Close any password popup before creating a new tab.
         if (passwordAccountPopup?.IsOpen == true)
@@ -134,7 +139,7 @@ public partial class MainWindow
             tab.Owner.ApplyTabTitle(tab);
             if (!string.IsNullOrWhiteSpace(tab.Url))
             {
-                if (!tab.Owner.privateMode)
+                if (!tab.Owner.privateMode && !tab.Url.StartsWith("about:", StringComparison.OrdinalIgnoreCase))
                 {
                     tab.Owner.preferences.RecentPages.RemoveAll(x => x.Url == tab.Url);
                     tab.Owner.preferences.RecentPages.Insert(0, new RecentPage { Title = tab.Title, Url = tab.Url });
@@ -384,14 +389,52 @@ public partial class MainWindow
                     })();
                     """
                 );
-                core.NewWindowRequested += (_, request) =>
+                core.NewWindowRequested += async (_, request) =>
                 {
-                    request.Handled = true;
-                    _ = tab.Owner.AddTab(request.Uri);
+                    // Sites open login, sign-in and payment popups with window.open and then talk to them
+                    // (window.opener, postMessage). Just opening the address in a new tab breaks that: the
+                    // tab starts at about:blank and the site reports an error. So hand the page a real new
+                    // tab to use as its popup window.
+                    string uri = request.Uri;
+                    DiagLog($"NewWindowRequested uri={uri} userInitiated={request.IsUserInitiated}");
+                    var deferral = request.GetDeferral();
+                    try
+                    {
+                        var popup = await tab.Owner.CreateTabAsync(uri, adoptedPopup: true, opener: tab);
+                        if (popup?.View.CoreWebView2 != null)
+                        {
+                            request.NewWindow = popup.View.CoreWebView2;
+                            DiagLog("popup tab created and handed to the page");
+                        }
+                        else
+                        {
+                            request.Handled = true;
+                            DiagLog("popup tab could not be created");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        DiagLog("popup handling failed: " + ex);
+                        request.Handled = true;
+                        _ = tab.Owner.AddTab(uri);
+                    }
+                    finally { deferral.Complete(); }
                 };
+                // A popup closing itself (window.close()) once login is done.
+                core.WindowCloseRequested += (_, _) =>
+                {
+                    // Only popups opened by a page may close themselves; ignore it for ordinary tabs.
+                    if (tab.Opener == null) return;
+                    tab.Owner.Dispatcher.BeginInvoke(() => tab.Owner.CloseTab(tab));
+                };
+                core.ProcessFailed += (_, failure) =>
+                    DiagLog($"WebView2 ProcessFailed kind={failure.ProcessFailedKind} reason={failure.Reason} exit={failure.ExitCode} process={failure.ProcessDescription} module={failure.FailureSourceModulePath}");
             }
         };
 
+        tab.Opener = opener;
+        // A non-empty address makes ActivateTab show the page area instead of the start page.
+        if (adoptedPopup) tab.Url = string.IsNullOrWhiteSpace(address) ? "about:blank" : address;
         try { await tab.View.EnsureCoreWebView2Async(tab.Owner.privateMode ? tab.Owner.privateEnvironment : tab.Owner.browserEnvironment); }
         catch (Exception ex)
         {
@@ -401,7 +444,7 @@ public partial class MainWindow
             UpdateTabStripLayout();
             tab.View.Dispose();
             ShowWebView2InitializationError(ex);
-            return false;
+            return null;
         }
         tab.View.CoreWebView2.Settings.IsGeneralAutofillEnabled = false;
         tab.View.CoreWebView2.Settings.IsPasswordAutosaveEnabled = false;
@@ -409,9 +452,12 @@ public partial class MainWindow
         // Runs in the background so opening a tab never waits on the network.
         if (!tab.Owner.privateMode) _ = EnsureUBlockAsync(tab.View.CoreWebView2.Profile);
         ActivateTab(tab);
-        var target = string.IsNullOrWhiteSpace(address) ? preferences.HomePage : address;
-        if (!string.IsNullOrWhiteSpace(target)) Navigate(target, tab);
-        return true;
+        if (!adoptedPopup)
+        {
+            var target = string.IsNullOrWhiteSpace(address) ? preferences.HomePage : address;
+            if (!string.IsNullOrWhiteSpace(target)) Navigate(target, tab);
+        }
+        return tab;
     }
 
     void TabDrag_MouseMove(object sender, MouseEventArgs e)
@@ -513,10 +559,20 @@ public partial class MainWindow
         detachedWindow.Activate();
     }
 
+    // True when this window is being closed by the WebView2 control's own window.close() handling
+    // (its frame is on the call stack), as opposed to the user closing the window.
+    static bool IsCloseRequestedByWebView()
+    {
+        foreach (var frame in new System.Diagnostics.StackTrace(false).GetFrames())
+            if (frame.GetMethod()?.Name == "CoreWebView2_WindowCloseRequested") return true;
+        return false;
+    }
+
     void CloseTab(BrowserTab tab)
     {
         int oldIndex = tabs.IndexOf(tab);
         if (oldIndex < 0) return;
+        DiagLog($"CloseTab {tab.Url} (tabs before: {tabs.Count})");
         bool wasActive = tab == activeTab;
         tabs.RemoveAt(oldIndex);
         TabStrip.Children.Remove(tab.Surface);
@@ -531,6 +587,7 @@ public partial class MainWindow
             passwordAccountPopup = null;
         }
         tab.View.Dispose();
+        DiagLog("CloseTab: view disposed");
 
         if (wasActive)
             activeTab = null;
@@ -551,7 +608,13 @@ public partial class MainWindow
             return;
         }
 
-        if (wasActive) ActivateTab(tabs[Math.Min(oldIndex, tabs.Count - 1)]);
+        if (wasActive)
+        {
+            // Closing a popup returns to the tab that opened it.
+            ActivateTab(tab.Opener != null && tabs.Contains(tab.Opener)
+                ? tab.Opener
+                : tabs[Math.Min(oldIndex, tabs.Count - 1)]);
+        }
     }
 
     void ActivateTab(BrowserTab tab)

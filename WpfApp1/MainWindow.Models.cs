@@ -29,6 +29,7 @@ public partial class MainWindow
         public string? PendingLoginUsername;
         public string? PendingLoginPassword;
         public int LoginAttemptId;
+        public BrowserTab? Opener;   // the tab that opened this one with window.open
         public bool IsLoading;
     }
 
